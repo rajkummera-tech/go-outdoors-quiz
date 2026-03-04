@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GO Outdoors | Find Your Gear</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a2e1a;
+    --moss: #2d4a2d;
+    --fern: #3d6b3d;
+    --lime: #7cb518;
+    --gold: #f4a623;
+    --cream: #f5f0e8;
+    --stone: #8a8070;
+    --slate: #2a3240;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--forest);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    background: rgba(10,20,10,0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(124,181,24,0.2);
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .logo span { color: var(--lime); }
+
+  .nav-badge {
+    background: var(--lime);
+    color: var(--forest);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(61,107,61,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(124,181,24,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(42,50,64,0.4) 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  /* Topographic lines */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 40px,
+      rgba(124,181,24,0.04) 40px,
+      rgba(124,181,24,0.04) 41px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      rgba(124,181,24,0.04) 40px,
+      rgba(124,181,24,0.04) 41px
+    );
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+  }
+
+  .eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.4s;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--lime);
+    display: block;
+  }
+
+  .hero p {
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.75);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.6s;
+  }
+
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--lime);
+    color: var(--forest);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.8s;
+  }
+
+  .btn-start:hover {
+    background: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(124,181,24,0.3);
+  }
+
+  .btn-start svg { transition: transform 0.2s; }
+  .btn-start:hover svg { transform: translateX(4px); }
+
+  .stats-row {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1s;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--lime);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  /* QUIZ */
+  #quiz-section {
+    display: none;
+    min-height: 100vh;
+    padding: 5rem 1.5rem 3rem;
+    position: relative;
+  }
+
+  .quiz-container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .progress-bar-wrap {
+    margin-bottom: 2.5rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .step-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+
+  .step-count {
+    font-size: 0.8rem;
+    color: var(--stone);
+  }
+
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lime), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .question-block {
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .question-category {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.5rem;
+  }
+
+  .question-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: 1px;
+    margin-bottom: 2rem;
+    color: var(--white);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .option-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(124,181,24,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-card:hover {
+    border-color: var(--lime);
+    transform: translateY(-2px);
+  }
+
+  .option-card:hover::before { opacity: 1; }
+
+  .option-card.selected {
+    border-color: var(--lime);
+    background: rgba(124,181,24,0.12);
+  }
+
+  .option-card.selected::before { opacity: 1; }
+
+  .option-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .option-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+    color: var(--white);
+  }
+
+  .option-desc {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.5;
+  }
+
+  .option-check {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.2s;
+  }
+
+  .option-card.selected .option-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .quiz-nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .btn-next {
+    background: var(--lime);
+    color: var(--forest);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .btn-next.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .btn-next.active:hover {
+    background: var(--gold);
+    transform: translateY(-1px);
+  }
+
+  .btn-back {
+    background: transparent;
+    color: var(--stone);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.85rem 1.5rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { color: var(--cream); border-color: rgba(255,255,255,0.3); }
+
+  /* RESULTS */
+  #results-section {
+    display: none;
+    min-height: 100vh;
+    padding: 5rem 1.5rem 4rem;
+  }
+
+  .results-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .results-header {
+    margin-bottom: 3rem;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .results-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 0.5rem;
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-title span { color: var(--lime); }
+
+  .results-sub {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.6);
+    font-weight: 300;
+  }
+
+  .profile-banner {
+    background: linear-gradient(135deg, rgba(61,107,61,0.4), rgba(42,50,64,0.6));
+    border: 1px solid rgba(124,181,24,0.3);
+    border-radius: 6px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .profile-icon { font-size: 3rem; }
+
+  .profile-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    color: var(--lime);
+  }
+
+  .profile-desc {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.5;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .product-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: all 0.25s;
+    animation: fadeUp 0.5s ease both;
+    cursor: pointer;
+  }
+
+  .product-card:hover {
+    border-color: rgba(124,181,24,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .product-img {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background: var(--gold);
+    color: var(--forest);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  .product-info { padding: 1.25rem; }
+
+  .product-brand {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.25rem;
+  }
+
+  .product-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.35rem;
+    color: var(--white);
+  }
+
+  .product-why {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+
+  .product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--lime);
+  }
+
+  .product-old {
+    font-size: 0.8rem;
+    color: var(--stone);
+    text-decoration: line-through;
+    margin-left: 0.4rem;
+  }
+
+  .btn-view {
+    background: transparent;
+    border: 1px solid rgba(124,181,24,0.4);
+    color: var(--lime);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-view:hover {
+    background: var(--lime);
+    color: var(--forest);
+  }
+
+  .cta-banner {
+    background: linear-gradient(135deg, var(--moss), var(--slate));
+    border: 1px solid rgba(124,181,24,0.25);
+    border-radius: 6px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.5s ease 0.4s both;
+  }
+
+  .cta-text h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+  }
+
+  .cta-text p {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.6);
+  }
+
+  .btn-shop {
+    background: var(--lime);
+    color: var(--forest);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.9rem 2rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  .btn-shop:hover { background: var(--gold); }
+
+  .restart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--stone);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-top: 1.5rem;
+  }
+
+  .restart-btn:hover { color: var(--cream); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Background color bands for product images */
+  .img-green { background: linear-gradient(135deg, rgba(45,74,45,0.6), rgba(61,107,61,0.3)); }
+  .img-slate { background: linear-gradient(135deg, rgba(42,50,64,0.8), rgba(61,107,61,0.2)); }
+  .img-earth { background: linear-gradient(135deg, rgba(90,60,30,0.4), rgba(61,107,61,0.3)); }
+
+  @media(max-width:600px) {
+    nav { padding: 1rem 1.25rem; }
+    .stats-row { gap: 1.5rem; }
+    .cta-banner { flex-direction: column; }
+    .options-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">GO<span>Outdoors</span></div>
+  <div class="nav-badge">🎯 Gear Finder</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="eyebrow">🧭 Personalised Gear Recommendations</div>
+    <h1>Find Your <em>Perfect Kit</em></h1>
+    <p>Answer 5 quick questions and we'll match you with the exact gear built for your adventure — from weekend trails to multi-day expeditions.</p>
+    <button class="btn-start" onclick="startQuiz()">
+      Start the Quiz
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Questions</div></div>
+      <div class="stat"><div class="stat-num">30s</div><div class="stat-label">To Complete</div></div>
+      <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Products Matched</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section">
+  <div class="quiz-container">
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span class="step-label" id="step-label">Activity</span>
+        <span class="step-count" id="step-count">1 of 5</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:20%"></div>
+      </div>
+    </div>
+    <div id="question-area"></div>
+    <div class="quiz-nav">
+      <button class="btn-back" id="btn-back" onclick="goBack()" style="display:none">← Back</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()">Continue →</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results-section">
+  <div class="results-container">
+    <div class="results-header">
+      <div class="results-eyebrow">✅ Your Personalised Kit</div>
+      <div class="results-title">Your <span id="result-activity-title">Adventure</span><br>Essentials</div>
+      <div class="results-sub">Based on your answers — here's what we recommend</div>
+    </div>
+    <div class="profile-banner" id="profile-banner">
+      <div class="profile-icon" id="profile-icon">🏔️</div>
+      <div>
+        <div class="profile-name" id="profile-name">Mountain Explorer</div>
+        <div class="profile-desc" id="profile-desc">You're heading for elevation, multi-day distances and unpredictable weather. Your kit needs to be lightweight, layerable and bulletproof.</div>
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+    <div class="cta-banner">
+      <div class="cta-text">
+        <h3>🏷️ GO Membership — Just £5/yr</h3>
+        <p>Get exclusive discounts on everything in your kit list + free returns on all orders.</p>
+      </div>
+      <button class="btn-shop" onclick="alert('This would open the GO Outdoors shop — live demo!')">Shop Your Kit →</button>
+    </div>
+    <button class="restart-btn" onclick="restart()">↩ Retake the Quiz</button>
+  </div>
+</section>
+
+<script>
+const questions = [
+  {
+    category: "Activity",
+    text: "What's your main adventure?",
+    options: [
+      { icon: "🥾", title: "Hiking & Walking", desc: "Day walks, trails, Munros", value: "hiking" },
+      { icon: "⛺", title: "Camping", desc: "Nights under the stars", value: "camping" },
+      { icon: "🚵", title: "Cycling", desc: "Road, gravel or MTB", value: "cycling" },
+      { icon: "🎣", title: "Fishing", desc: "Rivers, lakes or sea", value: "fishing" }
+    ]
+  },
+  {
+    category: "Experience",
+    text: "How experienced are you?",
+    options: [
+      { icon: "🌱", title: "Just Starting", desc: "First time out, need guidance", value: "beginner" },
+      { icon: "🌿", title: "Getting There", desc: "A few trips under my belt", value: "intermediate" },
+      { icon: "🌲", title: "Seasoned", desc: "Comfortable in most conditions", value: "advanced" },
+      { icon: "🏔️", title: "Expert", desc: "All weathers, any terrain", value: "expert" }
+    ]
+  },
+  {
+    category: "Duration",
+    text: "How long are your typical trips?",
+    options: [
+      { icon: "☀️", title: "Day Trips", desc: "Back home by evening", value: "day" },
+      { icon: "🌙", title: "Overnight", desc: "One night away", value: "overnight" },
+      { icon: "📅", title: "Weekend", desc: "2–3 nights", value: "weekend" },
+      { icon: "🗺️", title: "Multi-Day", desc: "4+ nights, long routes", value: "multiday" }
+    ]
+  },
+  {
+    category: "Conditions",
+    text: "What weather do you usually face?",
+    options: [
+      { icon: "🌤️", title: "Fair Weather", desc: "Mostly dry, mild temps", value: "fair" },
+      { icon: "🌧️", title: "British Weather", desc: "Expect rain, be prepared", value: "wet" },
+      { icon: "❄️", title: "Winter & Cold", desc: "Snow, ice, sub-zero", value: "cold" },
+      { icon: "🌪️", title: "Everything", desc: "All seasons, all conditions", value: "all" }
+    ]
+  },
+  {
+    category: "Budget",
+    text: "What's your kit budget?",
+    options: [
+      { icon: "💚", title: "Value", desc: "Great kit, smart price", value: "budget" },
+      { icon: "💛", title: "Mid-Range", desc: "Performance without compromise", value: "mid" },
+      { icon: "🧡", title: "Premium", desc: "Best-in-class gear", value: "premium" },
+      { icon: "❤️", title: "Pro-Grade", desc: "No limits, top of the line", value: "pro" }
+    ]
+  }
+];
+
+let currentStep = 0;
+let answers = {};
+
+function startQuiz() {
+  document.getElementById('hero-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentStep];
+  const area = document.getElementById('question-area');
+  area.innerHTML = `
+    <div class="question-block">
+      <div class="question-category">${q.category}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options-grid">
+        ${q.options.map((o,i) => `
+          <div class="option-card ${answers[currentStep] === o.value ? 'selected' : ''}" onclick="selectOption('${o.value}', this)">
+            <span class="option-icon">${o.icon}</span>
+            <div class="option-title">${o.title}</div>
+            <div class="option-desc">${o.desc}</div>
+            <div class="option-check">✓</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('step-label').textContent = q.category;
+  document.getElementById('step-count').textContent = `${currentStep + 1} of ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+  document.getElementById('btn-back').style.display = currentStep > 0 ? 'block' : 'none';
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = currentStep === questions.length - 1 ? 'See My Gear →' : 'Continue →';
+  if (answers[currentStep]) {
+    nextBtn.classList.add('active');
+  } else {
+    nextBtn.classList.remove('active');
+  }
+}
+
+function selectOption(value, el) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[currentStep] = value;
+  document.getElementById('btn-next').classList.add('active');
+}
+
+function goNext() {
+  if (!answers[currentStep]) return;
+  if (currentStep < questions.length - 1) {
+    currentStep++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function goBack() {
+  if (currentStep > 0) {
+    currentStep--;
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+
+  const activity = answers[0];
+  const experience = answers[1];
+  const duration = answers[2];
+  const weather = answers[3];
+  const budget = answers[4];
+
+  const profiles = {
+    hiking: { icon: '🥾', name: 'Trail Explorer', desc: 'You need reliable footwear, weatherproof layering and a pack built for the miles. We\'ve matched your kit to your experience and conditions.' },
+    camping: { icon: '⛺', name: 'Camp Specialist', desc: 'Shelter, sleep and sustenance — your three pillars. Your kit needs to pack small, set up fast and keep you warm through the night.' },
+    cycling: { icon: '🚵', name: 'Two-Wheel Adventurer', desc: 'Performance, fit and visibility are everything. Your kit should move with you through any terrain or weather.' },
+    fishing: { icon: '🎣', name: 'River & Bank Pro', desc: 'Patience, comfort and the right kit for hours at the waterside. Waterproofing and layering are your best friends.' }
+  };
+
+  const allProducts = {
+    hiking: [
+      { img: '🥾', bg: 'img-green', badge: 'Top Pick', brand: 'Merrell', name: 'Moab 3 GTX Walking Boot', why: 'Waterproof, ankle support, proven on every UK trail', price: '£139', old: '£170', delay: '0.1s' },
+      { img: '🎒', bg: 'img-slate', badge: 'Best Seller', brand: 'Osprey', name: 'Talon 22 Daypack', why: 'Ventilated back, hydration compatible, 22L sweet spot', price: '£110', old: '£130', delay: '0.2s' },
+      { img: '🧥', bg: 'img-earth', badge: 'Weather Ready', brand: 'Berghaus', name: 'Deluge Pro 2.0 Jacket', why: 'GORE-TEX waterproofing, packable, built for British hills', price: '£185', old: '£230', delay: '0.3s' },
+    ],
+    camping: [
+      { img: '⛺', bg: 'img-green', badge: 'Top Pick', brand: 'Vango', name: 'Blade 200 Tent', why: 'Fast pitch, storm-rated, ultralight for solo adventures', price: '£220', old: '£280', delay: '0.1s' },
+      { img: '🛌', bg: 'img-slate', badge: 'Best Seller', brand: 'Sea To Summit', name: 'Spark SP2 Sleeping Bag', why: 'Down insulation, -9°C comfort, compresses to nothing', price: '£199', old: '£249', delay: '0.2s' },
+      { img: '🍳', bg: 'img-earth', badge: 'Essential', brand: 'MSR', name: 'PocketRocket 2 Stove Kit', why: 'Boils in 3.5 mins, fits in your palm, ultra-reliable', price: '£65', old: '£79', delay: '0.3s' },
+    ],
+    cycling: [
+      { img: '🚴', bg: 'img-green', badge: 'Top Pick', brand: 'Altura', name: 'Nightvision Evo Jacket', why: 'Hi-vis, waterproof, 360° reflectivity for any light', price: '£89', old: '£110', delay: '0.1s' },
+      { img: '⛑️', bg: 'img-slate', badge: 'Safety First', brand: 'Giro', name: 'Syntax MIPS Helmet', why: 'MIPS protection, 24 vents, adjustable for perfect fit', price: '£120', old: '£150', delay: '0.2s' },
+      { img: '🎒', bg: 'img-earth', badge: 'Best Seller', brand: 'Thule', name: 'Rail 18L Hydration Pack', why: 'Trail-specific fit, 2.5L bladder, tool organisation', price: '£135', old: '£160', delay: '0.3s' },
+    ],
+    fishing: [
+      { img: '🎣', bg: 'img-green', badge: 'Top Pick', brand: 'Daiwa', name: 'Ninja X Spinning Rod', why: 'Sensitive tip, durable blank, handles all UK species', price: '£79', old: '£99', delay: '0.1s' },
+      { img: '🧥', bg: 'img-slate', badge: 'Waterproof', brand: 'Nash', name: 'ZT Element Jacket', why: 'Angling-specific cut, waterproof, warm for bank sessions', price: '£149', old: '£189', delay: '0.2s' },
+      { img: '🪑', bg: 'img-earth', badge: 'Comfort', brand: 'Trakker', name: 'Levelite Longback Chair', why: 'Ergonomic support for long sessions, quick fold', price: '£89', old: '£110', delay: '0.3s' },
+    ]
+  };
+
+  const profile = profiles[activity] || profiles.hiking;
+  const products = allProducts[activity] || allProducts.hiking;
+  const activityNames = { hiking: 'Hiking', camping: 'Camping', cycling: 'Cycling', fishing: 'Fishing' };
+
+  document.getElementById('result-activity-title').textContent = activityNames[activity] || 'Adventure';
+  document.getElementById('profile-icon').textContent = profile.icon;
+  document.getElementById('profile-name').textContent = profile.name;
+  document.getElementById('profile-desc').textContent = profile.desc;
+
+  document.getElementById('products-grid').innerHTML = products.map(p => `
+    <div class="product-card" style="animation-delay:${p.delay}">
+      <div class="product-img ${p.bg}">
+        <span>${p.img}</span>
+        <span class="product-badge">${p.badge}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-why">${p.why}</div>
+        <div class="product-footer">
+          <div>
+            <span class="product-price">${p.price}</span>
+            <span class="product-old">${p.old}</span>
+          </div>
+          <button class="btn-view" onclick="alert('Opens product page on gooutdoors.co.uk')">View →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  currentStep = 0;
+  answers = {};
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('hero-section').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
